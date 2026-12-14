@@ -1,5 +1,6 @@
 """Точка входу застосунку LOQ Market: конфігурація Flask, ініціалізація БД та реєстрація Blueprint."""
 import os
+import sqlite3
 from pathlib import Path
 
 from flasgger import Swagger
@@ -15,11 +16,15 @@ from routes.api_common import API_ERROR_CODES, v2_error_response
 
 app = Flask(__name__)
 CORS(app, resources={r"/api/*": {"origins": "*"}})
-app.config["SECRET_KEY"] = os.environ.get("LOQ_MARKET_SECRET_KEY", "loq-market-development-key")
+app.config["SECRET_KEY"] = (
+    os.environ.get("SECRET_KEY")
+    or os.environ.get("LOQ_MARKET_SECRET_KEY", "loq-market-development-key")
+)
 app.json.ensure_ascii = False
 app.json.sort_keys = False
-Path(app.instance_path).mkdir(parents=True, exist_ok=True)
-app.config["DATABASE"] = os.environ.get("DATABASE", str(Path(app.instance_path) / "loq_market.sqlite3"))
+default_db_path = str(Path(app.instance_path) / "loq_market.sqlite3")
+app.config["DATABASE"] = os.environ.get("DATABASE_PATH") or os.environ.get("DATABASE", default_db_path)
+Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
 
 models.init_app(app)
 
@@ -123,5 +128,16 @@ def api_demo():
     return render_template("api-demo.html")
 
 
+@app.route("/health")
+def health():
+    """Перевіряє працездатність застосунку та підключення до SQLite."""
+    try:
+        models.get_db().execute("SELECT 1")
+        return jsonify({"status": "healthy", "database": "connected"}), 200
+    except sqlite3.Error as error:
+        return jsonify({"status": "unhealthy", "error": str(error)}), 500
+
+
 if __name__ == "__main__":
-    app.run(debug=True, use_reloader=False)
+    debug_mode = os.environ.get("FLASK_DEBUG", "0") == "1"
+    app.run(host="0.0.0.0", port=5000, debug=debug_mode, use_reloader=debug_mode)

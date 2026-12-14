@@ -1,5 +1,9 @@
 .venv/
+.env
 instance/
+data/
+backups/
+*.db
 *.sqlite3
 __pycache__/
 *.py[cod]
