@@ -1,16 +1,38 @@
-.git
-.venv
-__pycache__
+# Git and local-only files
+.git/
+.gitignore
+
+# Python bytecode and virtual environments
+__pycache__/
 *.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Local configuration and secrets
 .env
-.pytest_cache
-.coverage
-htmlcov
-tests
-lab-reports
-backups
-data
-instance
+.env.*
+!.env.example
+
+# Local databases and runtime data
+instance/
+data/
+backups/
 *.db
-*.sqlite
 *.sqlite3
+*.sqlite
+
+# Test and coverage artifacts
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+tests/
+
+# Local tooling, reports, and API collections
+.vscode/
+.github/
+lab-reports/
+postman/
+.postman/
