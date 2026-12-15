@@ -1,0 +1,16 @@
+.git
+.venv
+__pycache__
+*.py[cod]
+.env
+.pytest_cache
+.coverage
+htmlcov
+tests
+lab-reports
+backups
+data
+instance
+*.db
+*.sqlite
+*.sqlite3
